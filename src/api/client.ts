@@ -14,6 +14,9 @@ export const STORAGE_KEYS = {
   token: 'albion_market_token',
   refreshToken: 'albion_market_refresh_token',
   sessionExpiry: 'albion_market_session_expiry',
+  // '1' = este navegador tinha sessão; '0' = visitante ou saiu.
+  // Sem valor = ainda não sabemos (ex.: primeira visita depois desta mudança).
+  sessionHint: 'albion_market_session_hint',
 };
 
 let currentAccessToken: string | null = null;
@@ -28,6 +31,26 @@ export function setAccessToken(token: string | null): void {
 
 export function clearAccessToken(): void {
   currentAccessToken = null;
+}
+
+export function setSessionHint(hasSession: boolean): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.sessionHint, hasSession ? '1' : '0');
+  } catch {
+    // localStorage bloqueado (modo privado restrito): segue sem a dica.
+  }
+}
+
+/**
+ * Só tenta restaurar a sessão (/refresh) se este navegador já teve login.
+ * Evita um 401 garantido em toda visita de quem nunca entrou.
+ */
+export function shouldTryRestoreSession(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.sessionHint) !== '0';
+  } catch {
+    return true;
+  }
 }
 
 export const api = axios.create({
@@ -134,6 +157,7 @@ api.interceptors.response.use(
 
 function _clearSessionAndRedirect() {
   clearAccessToken();
+  setSessionHint(false);
 
   localStorage.removeItem(STORAGE_KEYS.token);
   localStorage.removeItem(STORAGE_KEYS.refreshToken);
