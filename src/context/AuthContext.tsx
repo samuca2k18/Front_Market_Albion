@@ -20,6 +20,8 @@ import {
   getAccessToken,
   parseApiError,
   setAccessToken,
+  setSessionHint,
+  shouldTryRestoreSession,
   type ApiErrorShape,
 } from '../api/client';
 import type { AuthCredentials, SignupPayload, User } from '../api/types';
@@ -40,7 +42,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [isBootstrapping, setIsBootstrapping] = useState(true);
+  // Visitante sem sessão anterior não precisa esperar o /refresh.
+  const [isBootstrapping, setIsBootstrapping] = useState(() => shouldTryRestoreSession());
 
   const persistToken = useCallback((value: string | null) => {
     if (!value) {
@@ -70,6 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [persistToken]);
 
   useEffect(() => {
+    // Quem nunca entrou (ou saiu) neste navegador: o /refresh só daria 401.
+    if (!shouldTryRestoreSession()) return;
+
     let cancelled = false;
 
     async function bootstrapAuth() {
@@ -80,11 +86,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const profile = await meRequest();
         if (!cancelled) {
           setUser(profile);
+          setSessionHint(true);
         }
       } catch {
         if (!cancelled) {
           persistToken(null);
           setUser(null);
+          setSessionHint(false);
         }
       } finally {
         if (!cancelled) {
@@ -104,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const data = await loginRequest(credentials);
         persistToken(data.access_token);
+        setSessionHint(true);
         const profile = await meRequest();
         setUser(profile);
       } catch (error) {
@@ -125,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void logoutRequest().catch(() => undefined);
     persistToken(null);
     setUser(null);
+    setSessionHint(false);
   }, [persistToken]);
 
   const value = useMemo<AuthContextValue>(

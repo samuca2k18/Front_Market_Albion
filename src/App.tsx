@@ -10,13 +10,28 @@ import './styles/utilities.css';
 import './styles/animations.css';
 import { AppLayout } from './components/layout/AppLayout';
 import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
-import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { GuestRoute } from './components/routing/GuestRoute';
 import { GlobalSearch } from './components/search/GlobalSearch';
 import { ThemeProvider } from './context/ThemeContext';
+
+// Login e cadastro carregam o zod e o react-hook-form: ficam fora do pacote
+// inicial, que é o que a página inicial baixa no celular.
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((module) => ({
+    default: module.LoginPage,
+  })),
+);
+const SignupPage = lazy(() =>
+  import('./pages/SignupPage').then((module) => ({
+    default: module.SignupPage,
+  })),
+);
+const VerifyEmailPage = lazy(() =>
+  import('./pages/VerifyEmailPage').then((module) => ({
+    default: module.VerifyEmailPage,
+  })),
+);
 
 const DashboardPage = lazy(() =>
   import('./pages/dashboard/DashboardPage').then((module) => ({
