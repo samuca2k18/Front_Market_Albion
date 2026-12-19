@@ -9,6 +9,8 @@ Interface web profissional para monitoramento inteligente de preços e inteligê
 
 > Consulte preços em tempo real, monitore itens favoritos e descubra em qual cidade está a melhor oportunidade antes de se mover pelo mapa.
 
+**🌐 No ar:** https://www.marketalbionbr.com.br · **API:** https://market-albion-online.vercel.app/docs
+
 ---
 
 ## 📋 Índice
@@ -169,10 +171,10 @@ cp env.example .env.local
 
 Edite `.env.local`:
 ```env
-VITE_API_URL=https://seu-backend.com
+VITE_API_BASE_URL=https://seu-backend.com
 ```
 
-> Se não configurar, usa automaticamente: `https://market-albion-online.onrender.com`
+> Se não configurar, usa automaticamente: `https://market-albion-online.vercel.app`
 
 4. **Inicie o servidor de desenvolvimento**:
 ```bash
@@ -292,7 +294,7 @@ Dot colorido na tabela de preços:
                    │
         ┌──────────▼──────────┐
         │   Backend FastAPI   │
-        │   (Render / Local)  │
+        │   (Vercel / Local)  │
         └─────────────────────┘
 ```
 
