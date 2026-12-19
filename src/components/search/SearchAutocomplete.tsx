@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -34,7 +35,9 @@ export function SearchAutocomplete({ onSelectProduct }: SearchAutocompleteProps)
     staleTime: 60_000,
   });
 
-  const results = Array.isArray(data) ? data : [];
+  // Sem o useMemo, o [] vazio era um array novo a cada render e o efeito abaixo
+  // rodava em todo render, resetando a seleção do teclado.
+  const results = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   const getLabel = (product: Product): string => {
     const isPortuguese = i18n.language === "pt-BR";

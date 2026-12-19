@@ -1,16 +1,22 @@
 import { Navigate, Outlet, useLocation, type Location } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../hooks/useAuth';
+import { hasKnownSession } from '../../api/client';
 import { getSafeReturnTo } from '../../utils/returnTo';
 
 export function GuestRoute() {
   const { isAuthenticated, isBootstrapping } = useAuth();
   const location = useLocation();
+  const { t } = useTranslation();
 
-  // Enquanto está bootstrapping, evita flicker de tela
-  if (isBootstrapping) {
+  // Só segura a tela quando este navegador já tinha login: evita mostrar a página
+  // de visitante e logo depois pular para o dashboard. Quem chega pela primeira vez
+  // vê a página na hora, sem esperar o /refresh (que leva segundos com a API fria);
+  // se aparecer uma sessão, o redirecionamento abaixo acontece quando ela chegar.
+  if (isBootstrapping && hasKnownSession()) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        Carregando...
+      <div className="w-full py-12 text-center text-sm text-muted-foreground">
+        {t('common.loadingPage')}
       </div>
     );
   }

@@ -42,6 +42,18 @@ export function setSessionHint(hasSession: boolean): void {
 }
 
 /**
+ * Este navegador já confirmou uma sessão antes ('1'). Só nesse caso vale segurar
+ * a tela de visitante esperando o /refresh, que pode levar segundos com a API fria.
+ */
+export function hasKnownSession(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.sessionHint) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Só tenta restaurar a sessão (/refresh) se este navegador já teve login.
  * Evita um 401 garantido em toda visita de quem nunca entrou.
  */
